@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,6 +21,7 @@ import java.util.Objects;
 public class UserController {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @PostMapping("/register")
     public ResponseEntity<Map<String, String>> registerUser(@Valid @RequestBody UserRegistrationDto body) {
@@ -33,7 +35,9 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", validPass));
 
-        userRepository.save(new User(body.getUsername(), body.getEmail(), body.getPassword()));
+        String hashedPwd = passwordEncoder.encode(body.getPassword());
+
+        userRepository.save(new User(body.getUsername(), body.getEmail(), hashedPwd));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Map.of("message", "You registered successfully"));
     }
@@ -41,14 +45,11 @@ public class UserController {
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> loginUser(@RequestBody UserLoginDto body) {
 
-        User user = userRepository.findUserByUsernameAndPasswordHash(
-                body.getUsername(),
-                body.getPassword()
-        );
+        var user = userRepository.findUserByUsername(body.getUsername());
 
-        if (user == null)
+        if (user.isEmpty() || !passwordEncoder.matches(body.getPassword(), user.get().getPasswordHash()))
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Wrong username and password"));
+                    .body(Map.of("error", "Wrong username or password"));
 
         return ResponseEntity.status(HttpStatus.OK)
                 .body(Map.of("message", "You logined successfully"));

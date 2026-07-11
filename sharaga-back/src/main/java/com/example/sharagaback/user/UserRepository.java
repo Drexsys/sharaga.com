@@ -2,7 +2,9 @@ package com.example.sharagaback.user;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
+
 public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUsernameOrEmail(String username, String email);
-    User findUserByUsernameAndPasswordHash(String username, String passwordHash);
+    Optional<User> findUserByUsername(String username);
 }
