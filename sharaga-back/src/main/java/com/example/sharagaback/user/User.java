@@ -3,6 +3,7 @@ package com.example.sharagaback.user;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import java.time.Instant;
 
 @Entity
 @Table(name="users")
@@ -12,22 +13,30 @@ public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long id;
+    private Long userId;
 
-    @Column(unique = true)
+    @Column(unique = true, nullable = false)
     private String username;
 
     @Column(unique = true)
     private String email;
 
+    @Column(nullable = false)
     private String passwordHash;
 
-    public User() {}
+    @Column(nullable = false)
+    private final Instant createdAt;
+
+    public User() {
+        this.createdAt = Instant.now();
+    }
 
     public User(String username, String email, String passwordHash) {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
+
+        this.createdAt = Instant.now();
     }
 
 }

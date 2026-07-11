@@ -24,10 +24,12 @@ public class UserController {
     public ResponseEntity<Map<String, String>> registerUser(@Valid @RequestBody UserRegistrationDto body) {
 
         if (userRepository.existsByUsernameOrEmail(body.getUsername(), body.getEmail()))
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Username and email must be uniq"));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Username and email must be uniq"));
 
         userRepository.save(new User(body.getUsername(), body.getEmail(), body.getPasswordHash()));
-        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", "You registered successfully"));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(Map.of("message", "You registered successfully"));
     }
 
     @PostMapping("/login")
@@ -42,7 +44,8 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Wrong username and password"));
 
-        return ResponseEntity.status(HttpStatus.OK).body(Map.of("message", "You logined successfully"));
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(Map.of("message", "You logined successfully"));
     }
 
 }
