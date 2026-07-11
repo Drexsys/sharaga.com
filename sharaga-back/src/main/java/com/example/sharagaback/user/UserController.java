@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/users")
@@ -27,7 +28,12 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", "Username and email must be uniq"));
 
-        userRepository.save(new User(body.getUsername(), body.getEmail(), body.getPasswordHash()));
+        String validPass = checkPasswords(body.getPassword(), body.getConfirmPass());
+        if (validPass != null)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", validPass));
+
+        userRepository.save(new User(body.getUsername(), body.getEmail(), body.getPassword()));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Map.of("message", "You registered successfully"));
     }
@@ -37,7 +43,7 @@ public class UserController {
 
         User user = userRepository.findUserByUsernameAndPasswordHash(
                 body.getUsername(),
-                body.getPasswordHash()
+                body.getPassword()
         );
 
         if (user == null)
@@ -46,6 +52,13 @@ public class UserController {
 
         return ResponseEntity.status(HttpStatus.OK)
                 .body(Map.of("message", "You logined successfully"));
+    }
+
+    private String checkPasswords(String password1, String password2) {
+        if (!Objects.equals(password1, password2))
+            return "Passwords don`t equals";
+
+        return null;
     }
 
 }
