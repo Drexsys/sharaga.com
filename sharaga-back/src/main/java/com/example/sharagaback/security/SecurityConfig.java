@@ -1,6 +1,5 @@
 package com.example.sharagaback.security;
 
-import com.example.sharagaback.user.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

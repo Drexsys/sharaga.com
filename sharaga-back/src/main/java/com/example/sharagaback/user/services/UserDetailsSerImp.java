@@ -1,5 +1,8 @@
-package com.example.sharagaback.user;
+package com.example.sharagaback.user.services;
 
+import com.example.sharagaback.user.User;
+import com.example.sharagaback.user.UserDetailsImp;
+import com.example.sharagaback.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -9,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class AuthService implements UserDetailsService {
+public class UserDetailsSerImp implements UserDetailsService {
 
     private final UserRepository userRepository;
 
@@ -21,4 +24,5 @@ public class AuthService implements UserDetailsService {
 
         return UserDetailsImp.build(user);
     }
+
 }
