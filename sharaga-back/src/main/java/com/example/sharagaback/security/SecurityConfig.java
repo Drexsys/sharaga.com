@@ -52,7 +52,14 @@ public class SecurityConfig {
                         .requestMatchers("/users/auth/**").permitAll()
                         .anyRequest().authenticated() // Всі інші запити вимагатимуть токена/авторизації permitAll
                 )
-                .addFilterBefore(tokenFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(tokenFilter, UsernamePasswordAuthenticationFilter.class)
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            System.err.println("ПОМИЛКА БЕЗПЕКИ: " + authException.getMessage());
+                            response.setStatus(401);
+                            response.getWriter().write("Security Error: " + authException.getMessage());
+                        })
+                );
 
         return http.build();
     }

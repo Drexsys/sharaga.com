@@ -50,11 +50,4 @@ public class AuthService {
             throw new IllegalArgumentException("Passwords don`t equals");
     }
 
-//    private Map<String, String> genTokens(User user, String password) {
-//        String acsToken = tokenService.generateAccessToken(user.getUsername(), password);
-//        String refToken = tokenService.generateRefreshToken(user);
-//
-//        return Map.of("acsToken", acsToken, "refToken", refToken);
-//    }
-
 }
