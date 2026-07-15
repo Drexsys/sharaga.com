@@ -73,4 +73,20 @@ public class UserController {
 
     }
 
+    @DeleteMapping("/logout")
+    public ResponseEntity<Map<String, String>> logoutUser(
+            @Valid @RequestBody RefAcsTokenDto body) {
+
+        try {
+            tokenService.deleteRefreshToken(body.getRefreshToken());
+            return ResponseEntity.status(HttpStatus.OK)
+                    .body(Map.of("message", "You logged out successfully"));
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", e.getMessage()));
+        }
+
+    }
+
 }

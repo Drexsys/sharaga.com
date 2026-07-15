@@ -51,4 +51,11 @@ public class TokenService {
         throw new IllegalArgumentException("Token is expired");
     }
 
+    public void deleteRefreshToken(String tokenHash) {
+        RefreshToken token = refreshTokenRepository.findByToken(tokenHash)
+                .orElseThrow(() -> new IllegalArgumentException("Token not found"));
+
+        refreshTokenRepository.delete(token);
+    }
+
 }
