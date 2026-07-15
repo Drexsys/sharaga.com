@@ -18,7 +18,7 @@ public class JwtCore {
     @Value("${sharaga-com.jwt.secret}")
     private String secret;
 
-    @Value("${sharaga-com.jwt.lifetime}")
+    @Value("${sharaga-com.jwt.accessExpirationMs}")
     private Long lifetime;
 
     private SecretKey getSigningKey() {
@@ -26,17 +26,19 @@ public class JwtCore {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String generateToken(Authentication authentication) {
-        UserDetailsImp userDetails = (UserDetailsImp) authentication.getPrincipal();
-
-        Objects.requireNonNull(userDetails, "UserDetails cannot be null");
-
+    public String generateTokenFromUsername(String username) {
         return Jwts.builder()
-                .subject(userDetails.getUsername())
+                .subject(username)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + lifetime))
                 .signWith(getSigningKey())
                 .compact();
+    }
+
+    public String generateToken(Authentication authentication) {
+        UserDetailsImp userDetails = (UserDetailsImp) authentication.getPrincipal();
+        assert userDetails != null;
+        return generateTokenFromUsername(userDetails.getUsername());
     }
 
     public String getNameFromJwt(String token) {
