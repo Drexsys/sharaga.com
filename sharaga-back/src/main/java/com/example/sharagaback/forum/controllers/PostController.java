@@ -2,16 +2,14 @@ package com.example.sharagaback.forum.controllers;
 
 import com.example.sharagaback.forum.dtos.PostCreateDto;
 import com.example.sharagaback.forum.dtos.PostDto;
-import com.example.sharagaback.forum.dtos.ReturnPostsDto;
+import com.example.sharagaback.forum.dtos.ReturnContentsDto;
 import com.example.sharagaback.forum.services.PostService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -41,7 +39,7 @@ public class PostController {
     }
 
     @GetMapping
-    public ResponseEntity<ReturnPostsDto> getPosts(
+    public ResponseEntity<ReturnContentsDto<PostDto>> getPosts(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer pageSize
     ) {
@@ -50,7 +48,7 @@ public class PostController {
 
         } catch(IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ReturnPostsDto(e.getMessage()));
+                    .body(new ReturnContentsDto<>(e.getMessage()));
         }
 
     }

@@ -2,7 +2,7 @@ package com.example.sharagaback.forum.services;
 
 import com.example.sharagaback.forum.dtos.PostCreateDto;
 import com.example.sharagaback.forum.dtos.PostDto;
-import com.example.sharagaback.forum.dtos.ReturnPostsDto;
+import com.example.sharagaback.forum.dtos.ReturnContentsDto;
 import com.example.sharagaback.forum.models.Post;
 import com.example.sharagaback.forum.repositories.PostRepository;
 import com.example.sharagaback.user.User;
@@ -36,7 +36,7 @@ public class PostService {
         postRepository.save(new Post(user, body.getTitle(), body.getContent()));
     }
 
-    public ReturnPostsDto getPosts(Integer page, Integer pageSize) {
+    public ReturnContentsDto<PostDto> getPosts(Integer page, Integer pageSize) {
         if (page < 0 || pageSize < 1)
             throw new IllegalArgumentException("page must be greater than to -1 and pageSize must be greater than 0");
         if (pageSize > 20)
@@ -44,7 +44,7 @@ public class PostService {
 
         Page<Post> posts = postRepository.findAll(PageRequest.of(page, pageSize));
 
-        ReturnPostsDto postsDto = new ReturnPostsDto("posts retrieved successfully",
+        ReturnContentsDto<PostDto> postsDto = new ReturnContentsDto<>("posts retrieved successfully",
                 posts.getContent().stream()
                 .map(post -> new PostDto(
                         post.getId(),

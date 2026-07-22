@@ -7,12 +7,12 @@ import java.util.List;
 
 @Data
 @AllArgsConstructor
-public class ReturnPostsDto {
+public class ReturnContentsDto<T> {
 
     private String message;
-    private List<PostDto> posts;
+    private List<T> contents;
 
-    public ReturnPostsDto(String message) {
+    public ReturnContentsDto(String message) {
         this.message = message;
     }
 

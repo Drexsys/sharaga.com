@@ -2,18 +2,22 @@ package com.example.sharagaback.forum.dtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.Getter;
 
 import java.time.Instant;
 import java.util.Map;
 
-@Data
-@AllArgsConstructor
-public class PostDto {
+@Getter
+public class PostDto extends CommentDto {
 
-    private Long id;
-    private String title;
-    private String content;
-    private Instant createdAt;
-    private Map<String, String> authorInfo;
+    private final String title;
+
+    public PostDto(Long id,
+                   String title, String content,
+                   Instant createdAt, Map<String, String> authorInfo) {
+
+        super(id, content, createdAt, authorInfo);
+        this.title = title;
+    }
 
 }
