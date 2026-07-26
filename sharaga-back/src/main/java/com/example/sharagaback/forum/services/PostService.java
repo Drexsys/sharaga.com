@@ -24,11 +24,12 @@ public class PostService extends ContentService {
         this.postRepository = postRepository;
     }
 
-    public void create(PostCreateDto body) {
-        postRepository.save(new Post(getAuthenticatedUser(), body.getTitle(), body.getContent()));
+    public Long create(PostCreateDto body) {
+        return postRepository
+                .save(new Post(getAuthenticatedUser(), body.getTitle(), body.getContent())).getId();
     }
 
-    public ReturnContentsDto<PostDto> getPosts(Integer page, Integer pageSize) {
+    public ReturnContentsDto<Page<PostDto>> getPosts(Integer page, Integer pageSize) {
         validatePage(page, pageSize);
 
         Page<Post> posts = postRepository.findAll(PageRequest.of(page, pageSize));
@@ -37,11 +38,27 @@ public class PostService extends ContentService {
                 posts.map(post -> new PostDto(
                         post.getId(),
                         post.getTitle(),
-                        post.getContent(),
+                        "",
                         post.getCreatedAt(),
                         Map.of("id", post.getUser().getUserId().toString(),
                                 "username", post.getUser().getUsername())
                 )));
+    }
+
+    public ReturnContentsDto<PostDto> getPost(Long id) {
+        Post post = postRepository.findById(id).orElseThrow(
+                () -> new IllegalArgumentException("Post not found"));
+
+        return new ReturnContentsDto<>("Post retrieved successfully",
+                new PostDto(
+                    post.getId(),
+                    post.getTitle(),
+                    post.getContent(),
+                    post.getCreatedAt(),
+                    Map.of("id", post.getUser().getUserId().toString(),
+                            "username", post.getUser().getUsername())
+                )
+        );
     }
 
 }

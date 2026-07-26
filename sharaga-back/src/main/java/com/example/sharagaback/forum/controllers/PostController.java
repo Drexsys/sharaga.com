@@ -6,6 +6,7 @@ import com.example.sharagaback.forum.dtos.ReturnContentsDto;
 import com.example.sharagaback.forum.services.PostService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,9 +25,9 @@ public class PostController {
             @Valid @RequestBody PostCreateDto body) {
 
         try {
-            postService.create(body);
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(Map.of("message", "Post created successfully"));
+                    .body(Map.of("message", "Post created successfully",
+                            "postId", postService.create(body).toString()));
 
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -39,7 +40,7 @@ public class PostController {
     }
 
     @GetMapping
-    public ResponseEntity<ReturnContentsDto<PostDto>> getPosts(
+    public ResponseEntity<ReturnContentsDto<Page<PostDto>>> getPosts(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer pageSize
     ) {
@@ -47,6 +48,21 @@ public class PostController {
             return ResponseEntity.ok(postService.getPosts(page, pageSize));
 
         } catch(IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ReturnContentsDto<>(e.getMessage()));
+        }
+
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ReturnContentsDto<PostDto>> getPost(
+            @PathVariable Long id
+    ) {
+
+        try {
+            return ResponseEntity.ok(postService.getPost(id));
+
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new ReturnContentsDto<>(e.getMessage()));
         }

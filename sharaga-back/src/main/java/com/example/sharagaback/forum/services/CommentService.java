@@ -25,14 +25,15 @@ public class CommentService extends ContentService {
         this.commentRepository = commentRepository;
     }
 
-    public void create(CommentCreateDto body) {
+    public Long create(CommentCreateDto body) {
         Content parent = contentRepository.findById(body.getParentId()).orElseThrow(
                 () -> new IllegalArgumentException("Parent content not found"));
 
-        commentRepository.save(new Comment(getAuthenticatedUser(), body.getContent(), parent));
+        return commentRepository
+                .save(new Comment(getAuthenticatedUser(), body.getContent(), parent)).getId();
     }
 
-    public ReturnContentsDto<CommentDto> getComments(Integer page, Integer pageSize, Long parentId) {
+    public ReturnContentsDto<Page<CommentDto>> getComments(Integer page, Integer pageSize, Long parentId) {
         validatePage(page, pageSize);
 
         Page<Comment> comments = commentRepository.findByParent_Id(parentId, PageRequest.of(page, pageSize));

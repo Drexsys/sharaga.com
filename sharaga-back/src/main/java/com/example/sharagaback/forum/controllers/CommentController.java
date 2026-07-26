@@ -6,6 +6,7 @@ import com.example.sharagaback.forum.dtos.ReturnContentsDto;
 import com.example.sharagaback.forum.services.CommentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,8 +25,8 @@ public class CommentController {
             @Valid @RequestBody CommentCreateDto body) {
 
         try {
-            commentService.create(body);
-            return ResponseEntity.ok(Map.of("message", "Comment created successfully"));
+            return ResponseEntity.ok(Map.of("message", "Comment created successfully",
+                                            "commentId", commentService.create(body).toString()));
 
         } catch(IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -39,7 +40,7 @@ public class CommentController {
     }
 
     @GetMapping
-    public ResponseEntity<ReturnContentsDto<CommentDto>> getComments(
+    public ResponseEntity<ReturnContentsDto<Page<CommentDto>>> getComments(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam Long parentId
