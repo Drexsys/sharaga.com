@@ -25,8 +25,9 @@ public class CommentController {
             @Valid @RequestBody CommentCreateDto body) {
 
         try {
-            return ResponseEntity.ok(Map.of("message", "Comment created successfully",
-                                            "commentId", commentService.create(body).toString()));
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(Map.of("message", "Comment created successfully",
+                            "commentId", commentService.create(body).toString()));
 
         } catch(IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
