@@ -1,0 +1,51 @@
+package com.example.sharagaback.forum.services;
+
+import com.example.sharagaback.forum.dtos.CommentCreateDto;
+import com.example.sharagaback.forum.dtos.CommentDto;
+import com.example.sharagaback.forum.dtos.ReturnContentsDto;
+import com.example.sharagaback.forum.models.Comment;
+import com.example.sharagaback.forum.models.Content;
+import com.example.sharagaback.forum.repositories.CommentRepository;
+import com.example.sharagaback.forum.repositories.ContentRepository;
+import com.example.sharagaback.user.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+
+@Service
+public class CommentService extends ContentService {
+
+    private final CommentRepository commentRepository;
+
+    public CommentService(UserRepository userRepository, ContentRepository contentRepository,
+                          CommentRepository commentRepository) {
+        super(userRepository, contentRepository);
+        this.commentRepository = commentRepository;
+    }
+
+    public Long create(CommentCreateDto body) {
+        Content parent = contentRepository.findById(body.getParentId()).orElseThrow(
+                () -> new IllegalArgumentException("Parent content not found"));
+
+        return commentRepository
+                .save(new Comment(getAuthenticatedUser(), body.getContent(), parent)).getId();
+    }
+
+    public ReturnContentsDto<Page<CommentDto>> getComments(Integer page, Integer pageSize, Long parentId) {
+        validatePage(page, pageSize);
+
+        Page<Comment> comments = commentRepository.findByParent_Id(parentId, PageRequest.of(page, pageSize));
+
+        return new ReturnContentsDto<>("comments retrieved successfully",
+                comments.map(comment -> new CommentDto(
+                                comment.getId(),
+                                comment.getContent(),
+                                comment.getCreatedAt(),
+                                Map.of("id", comment.getUser().getUserId().toString(),
+                                        "username", comment.getUser().getUsername())
+                        )));
+    }
+
+}
