@@ -1,0 +1,38 @@
+erDiagram
+    users ||--o{ contents : "creates"
+    users ||--o{ refresh_tokens : "owns"
+    contents ||--|| posts : "is a"
+    contents ||--|| comments : "is a"
+    contents ||--o{ comments : "parent of"
+
+    users {
+        long user_id PK
+        string username
+        string email
+        string password_hash
+        datetime created_at
+    }
+
+    refresh_tokens {
+        long id PK
+        string token
+        datetime expiry_date
+        long user_id FK
+    }
+
+    contents {
+        long id PK
+        string content
+        datetime created_at
+        long user_id FK
+    }
+
+    posts {
+        long id FK
+        string title
+    }
+
+    comments {
+        long id FK
+        long parent_id FK
+    }
