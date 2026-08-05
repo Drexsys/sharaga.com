@@ -4,14 +4,6 @@ import com.example.sharagaback.forum.dtos.PostCreateDto;
 import com.example.sharagaback.forum.dtos.PostDto;
 import com.example.sharagaback.forum.dtos.ReturnContentsDto;
 import com.example.sharagaback.forum.services.PostService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -24,25 +16,12 @@ import java.util.Map;
 @RestController
 @RequestMapping("/posts")
 @RequiredArgsConstructor
-@Tag(name = "Posts", description = "Forum post endpoints")
 public class PostController {
 
     private final PostService postService;
 
     @PostMapping
-    @Operation(summary = "Create a post")
-    @SecurityRequirement(name = "bearerAuth")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Post created"),
-            @ApiResponse(responseCode = "400", description = "Validation or business error"),
-            @ApiResponse(responseCode = "401", description = "Unauthorized")
-    })
     public ResponseEntity<Map<String, String>> create(
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                    required = true,
-                    description = "Post payload",
-                    content = @Content(schema = @Schema(implementation = PostCreateDto.class))
-            )
             @Valid @RequestBody PostCreateDto body) {
 
         try {
@@ -61,15 +40,8 @@ public class PostController {
     }
 
     @GetMapping
-    @Operation(summary = "List posts")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Posts retrieved"),
-            @ApiResponse(responseCode = "400", description = "Invalid paging parameters")
-    })
     public ResponseEntity<ReturnContentsDto<Page<PostDto>>> getPosts(
-            @Parameter(description = "Zero-based page index", example = "0")
             @RequestParam(defaultValue = "0") Integer page,
-            @Parameter(description = "Page size", example = "10")
             @RequestParam(defaultValue = "10") Integer pageSize
     ) {
         try {
@@ -83,13 +55,7 @@ public class PostController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get a post by id")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Post retrieved"),
-            @ApiResponse(responseCode = "400", description = "Post not found or invalid id")
-    })
     public ResponseEntity<ReturnContentsDto<PostDto>> getPost(
-            @Parameter(description = "Post id", example = "1")
             @PathVariable Long id
     ) {
 
