@@ -5,6 +5,13 @@ import com.example.sharagaback.security.TokenService;
 import com.example.sharagaback.user.dto.UserLoginDto;
 import com.example.sharagaback.user.dto.UserRegistrationDto;
 import com.example.sharagaback.user.services.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,13 +24,25 @@ import java.util.Map;
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
+@Tag(name = "Users", description = "Authentication and session endpoints")
 public class UserController {
 
     private final AuthService authService;
     private final TokenService tokenService;
 
     @PostMapping("/auth/register")
-    public ResponseEntity<Map<String, String>> registerUser(@Valid @RequestBody UserRegistrationDto body) {
+    @Operation(summary = "Register a new user")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "User registered"),
+            @ApiResponse(responseCode = "400", description = "Validation or business error")
+    })
+    public ResponseEntity<Map<String, String>> registerUser(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    required = true,
+                    description = "Registration payload",
+                    content = @Content(schema = @Schema(implementation = UserRegistrationDto.class))
+            )
+            @Valid @RequestBody UserRegistrationDto body) {
 
         try {
             var tokens = authService.registerUser(body);
@@ -40,7 +59,18 @@ public class UserController {
     }
 
     @PostMapping("/auth/login")
-    public ResponseEntity<Map<String, String>> loginUser(@RequestBody UserLoginDto body) {
+    @Operation(summary = "Login with username and password")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User logged in"),
+            @ApiResponse(responseCode = "401", description = "Wrong username or password")
+    })
+    public ResponseEntity<Map<String, String>> loginUser(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    required = true,
+                    description = "Login payload",
+                    content = @Content(schema = @Schema(implementation = UserLoginDto.class))
+            )
+            @RequestBody UserLoginDto body) {
 
         try {
             var tokens = authService.loginUser(body);
@@ -56,8 +86,18 @@ public class UserController {
 
     }
 
-    @PostMapping("auth/refresh")
+    @PostMapping("/auth/refresh")
+    @Operation(summary = "Refresh access token using refresh token")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Token refreshed"),
+            @ApiResponse(responseCode = "401", description = "Invalid refresh token")
+    })
     public ResponseEntity<Map<String, String>> refreshAccessToken(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    required = true,
+                    description = "Refresh token payload",
+                    content = @Content(schema = @Schema(implementation = RefAcsTokenDto.class))
+            )
             @Valid @RequestBody RefAcsTokenDto body) {
 
         try {
@@ -74,7 +114,18 @@ public class UserController {
     }
 
     @DeleteMapping("/logout")
+    @Operation(summary = "Logout and revoke refresh token")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User logged out"),
+            @ApiResponse(responseCode = "401", description = "Invalid refresh token or unauthorized")
+    })
     public ResponseEntity<Map<String, String>> logoutUser(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    required = true,
+                    description = "Refresh token payload",
+                    content = @Content(schema = @Schema(implementation = RefAcsTokenDto.class))
+            )
             @Valid @RequestBody RefAcsTokenDto body) {
 
         try {

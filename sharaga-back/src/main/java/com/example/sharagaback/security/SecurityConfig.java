@@ -51,7 +51,8 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/users/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/post/**").permitAll()
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/posts/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/comments/**").permitAll()
                         .anyRequest().authenticated() // Всі інші запити вимагатимуть токена/авторизації permitAll
                 )
