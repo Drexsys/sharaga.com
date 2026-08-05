@@ -1,0 +1,339 @@
+classDiagram
+    class User {
+        - Long userId
+        - String username
+        - String email
+        - String passwordHash
+        - Instant createdAt
+
+        + User()
+        + User(String username, String email, String passwordHash)
+    }
+
+    class UserLoginDto {
+        - String username
+        - String password
+
+        + UserLoginDto()
+        + UserLoginDto(String username, String password)
+    }
+
+    class UserRegistrationDto {
+        - String email
+        - String confirmPass
+
+        + UserRegistrationDto()
+        + UserRegistrationDto(String username, String email, String password, String confirmPass)
+    }
+
+    class AuthService {
+        - final UserRepository userRepository
+        - final PasswordEncoder passwordEncoder
+        - final TokenService tokenService
+
+        + AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, TokenService tokenService)
+
+        + registerUser(UserRegistrationDto body) Map~String, String~
+        + loginUser(UserLoginDto body) Map~String, String~
+        - checkPasswords(String password1, String password2) void
+    }
+
+    class UserDetailsSerImp {
+        - final UserRepository userRepository
+
+        + UserDetailsSerImp(UserRepository userRepository)
+
+        + loadUserByUsername(String username) UserDetails
+    }
+
+    class UserController {
+        - final AuthService authService
+        - final TokenService tokenService
+
+        + UserController(AuthService authService, TokenService tokenService)
+
+        + registerUser(UserRegistrationDto body) ResponseEntity~Map~
+        + loginUser(UserLoginDto body) ResponseEntity~Map~
+        + refreshAccessToken(RefAcsTokenDto body) ResponseEntity~Map~
+        + logoutUser(RefAcsTokenDto body) ResponseEntity~Map~
+    }
+
+    class UserDetailsImp {
+        - Long userId
+        - String username
+        - String email
+        - String password
+
+        + UserDetailsImp(Long userId, String username, String email, String password)
+
+        + build(User user)$ UserDetailsImp
+        + getAuthorities() Collection~GrantedAuthority~
+        + isAccountNonExpired() boolean
+        + isAccountNonLocked() boolean
+        + isCredentialsNonExpired() boolean
+        + isEnabled() boolean
+    }
+
+    class UserRepository {
+        <<interface>>
+        + findUserByUsername(String username) Optional~User~
+        + existsByUsernameOrEmail(String username, String email) boolean
+    }
+
+    class CommentController {
+        - final CommentService commentService
+
+        + CommentController(CommentService commentService)
+
+        + createComment(CommentCreateDto body) ResponseEntity~Map~
+        + getComments(Integer page, Integer pageSize, Long parentId) ResponseEntity~ReturnContentsDto~Page~CommentDto~~~
+    }
+
+    class PostController {
+        - final PostService postService
+
+        + PostController(PostService postService)
+
+        + create(PostCreateDto body) ResponseEntity~Map~
+        + getPosts(Integer page, Integer pageSize) ResponseEntity~ReturnContentsDto~Page~PostDto~~~
+        + getPost(Long id) ResponseEntity~ReturnContentsDto~PostDto~~
+    }
+
+    class CommentCreateDto {
+        - String content
+        - Long parentId
+
+        + CommentCreateDto(String content, Long parentId)
+    }
+
+    class CommentDto {
+        # Long id
+        # String content
+        # Instant createdAt
+        # Map~String, String~ authorInfo
+
+        + CommentDto(Long id, String content, Instant createdAt, Map~String, String~ authorInfo)
+    }
+
+    class PostCreateDto {
+        - String title
+        - String content
+
+        + PostCreateDto(String title, String content)
+    }
+
+    class PostDto {
+        - String title
+
+        + PostDto(Long id, String title, String content, Instant createdAt, Map~String, String~ authorInfo)
+    }
+
+    class ReturnContentsDto~T~ {
+        - String message
+        - T content
+
+        + ReturnContentsDto(String message)
+        + ReturnContentsDto(String message, T content)
+    }
+
+    class Content {
+        <<abstract>>
+        - Long id
+        - String content
+        - Instant createdAt
+        - User user
+
+        + Content()
+        # Content(User user)
+    }
+
+    class Comment {
+        - Content parent
+
+        + Comment()
+        + Comment(User user, String content, Content parent)
+    }
+
+    class Post {
+        - Srting title
+
+        + Post()
+        + Post(User user, String title, String content)
+    }
+
+    class CommentRepository {
+        <<interface>>
+        + findByParent_Id(Long parentId, Pageable pageable) Page~Comment~
+    }
+
+    class ContentRepository {
+        <<interface>>
+    }
+
+    class PostRepository {
+        <<interface>>
+        + findAll(Pageable pageable) Page~Post~
+    }
+
+    class CommentService {
+        - final CommentRepository commentRepository
+
+        + CommentService(UserRepository userRepository, ContentRepository contentRepository, CommentRepository commentRepository)
+
+        + create(CommentCreateDto body) Long
+        + getComments(Integer page, Integer pageSize, Long parentId) ReturnContentsDto~Page~CommentDto~~
+    }
+
+    class ContentService {
+        # final UserRepository userRepository
+        # final ContentRepository contentRepository
+
+        + ContentService(UserRepository userRepository, ContentRepository contentRepository)
+
+        # validatePage(Integer page, Integer pageSize) void
+        # getAuthenticatedUser() User
+    }
+
+    class PostService {
+        - final PostRepository postRepository
+
+        + PostService(PostRepository postRepository, UserRepository userRepository, ContentRepository contentRepository)
+
+        + create(PostCreateDto body) Long
+        + getPosts(Integer page, Integer pageSize) ReturnContentsDto~Page~PostDto~~
+        + getPost(Long id) ReturnContentsDto~PostDto~
+    }
+
+    class JwtCore {
+        - String secret
+        - Long lifetime
+
+        - getSigningKey() SecretKey
+        + generateTokenFromUsername(String username) String
+        + generateToken(Authentication authentication) String
+        + getNameFromJwt(String token) String
+    }
+
+    class RefAcsTokenDto {
+        - String refreshToken
+
+        + RefAcsTokenDto(String refreshToken)
+    }
+
+    class RefreshToken {
+        - Long id
+        - String token
+        - Instant expiryDate
+        - User user
+
+        + RefreshToken()
+        + RefreshToken(User user, String token, Instant expiryDate)
+    }
+
+    class RefreshTokenRepository {
+        <<interface>>
+        + findByToken(String token) Optional<RefreshToken>
+        + deleteByUser(User user) void
+    }
+
+    class SecurityConfig {
+        - final TokenFilter tokenFilter
+
+        + SecurityConfig(TokenFilter tokenFilter)
+
+        + passwordEncoder() PasswordEncoder
+        + authenticationManager(AuthenticationConfiguration authenticationConfiguration) AuthenticationManager
+        + filterChain(HttpSecurity http) SecurityFilterChain
+    }
+
+    class TokenFilter {
+        - final JwtCore jwtCore
+        - final UserDetailsSerImp userDetailsSer
+
+        + TokenFilter(JwtCore jwtCore, UserDetailsSerImp userDetailsSer)
+
+        # doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) void
+    }
+
+    class TokenService {
+        - Long refreshTokenDurationMs
+        - final AuthenticationManager authenticationManager
+        - final JwtCore jwtCore
+        - final RefreshTokenRepository refreshTokenRepository
+
+        + TokenService(AuthenticationManager authenticationManager, JwtCore jwtCore, RefreshTokenRepository refreshTokenRepository)
+
+        + generateAccessToken(String username, String password) String
+        + generateRefreshToken(User user) String
+        + refreshAccessToken(String tokenHash) String
+        + deleteRefreshToken(String tokenHash) void
+    }
+
+    UserLoginDto <|-- UserRegistrationDto : extends
+
+    AuthService o-- UserRepository : injects
+    AuthService o-- TokenService : injects
+
+    UserDetailsSerImp o-- UserRepository : injects
+
+    UserController o-- AuthService : injects
+    UserController o-- TokenService : injects
+    UserController ..> UserRegistrationDto : uses
+    UserController ..> UserLoginDto : uses
+    UserController ..> RefAcsTokenDto : uses
+
+    UserDetailsImp ..> User : uses
+    UserRepository ..> User : uses
+
+    CommentController o-- CommentService : injects
+    CommentController ..> CommentCreateDto : uses
+    CommentController ..> ReturnContentsDto~T~ : return
+    CommentController ..> CommentDto : return
+
+    PostController o-- PostService : injects
+    PostController ..> PostCreateDto : uses
+    PostController ..> ReturnContentsDto~T~ : return
+    PostController ..> PostDto : return
+
+    CommentDto <|-- PostDto : extends
+
+    ReturnContentsDto~T~ o-- PostDto : T = PostDto
+    ReturnContentsDto~T~ o-- CommentDto : T = CommentDto
+
+    Content --> User : uses
+
+    Content <|-- Comment : extends
+    Comment o-- Content : parent
+
+    Content <|-- Post : extends
+
+    CommentRepository ..> Comment : uses
+    PostRepository ..> Post : uses
+    ContentRepository ..> Content : uses
+
+    ContentService <|-- CommentService : extends
+    CommentService o-- CommentRepository : injects
+    CommentService ..> CommentCreateDto : uses
+    CommentService ..> ReturnContentsDto : return
+    CommentService ..> CommentDto : return
+
+    ContentService o-- UserRepository : injects
+    ContentService o-- ContentRepository : injects
+    ContentService ..> User : return
+
+    ContentService <|-- PostService : extends
+    PostService o-- PostRepository : injects
+    PostService ..> PostCreateDto : uses
+    PostService ..> ReturnContentsDto : return
+    PostService ..> PostDto : return
+
+    RefreshToken --> User : uses
+    RefreshTokenRepository ..> RefreshToken : uses
+    SecurityConfig o-- TokenFilter : injects
+
+    TokenFilter o-- JwtCore : injects
+    TokenFilter o-- UserDetailsSerImp : injects
+
+    TokenService o-- JwtCore : injects
+    TokenService o-- RefreshTokenRepository : injects
+
