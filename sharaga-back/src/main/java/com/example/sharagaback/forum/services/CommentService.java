@@ -47,7 +47,8 @@ public class CommentService extends ContentService {
                                 comment.getContent(),
                                 comment.getCreatedAt(),
                                 Map.of("id", comment.getUser().getUserId().toString(),
-                                        "username", comment.getUser().getUsername())
+                                        "username", comment.getUser().getUsername()),
+                                comment.getAvgScore().getAverage()
                         )));
     }
 

@@ -20,7 +20,7 @@ public class AvgScoreService {
     public void addNewMark(Integer markVal, AvgScore avgScore) {
         long count = avgScore.getCount();
 
-        float newAvgMark = (avgScore.getAverage() * count + markVal) / ++count;
+        double newAvgMark = (avgScore.getAverage() * count + markVal) / ++count;
         avgScore.setAverage(newAvgMark);
         avgScore.setCount(count);
 
@@ -30,14 +30,14 @@ public class AvgScoreService {
     public void updateMark(Integer newMark, Integer oldMark, AvgScore avgScore) {
         long count = avgScore.getCount();
 
-        float newAvgMark = (avgScore.getAverage() * count - oldMark + newMark) / count;
+        double newAvgMark = (avgScore.getAverage() * count - oldMark + newMark) / count;
         avgScore.setAverage(newAvgMark);
 
         avgScoreRepository.save(avgScore);
     }
 
     public AvgScore create(Integer maxScore) {
-        AvgScore avgScore = new AvgScore(0f, 0L, maxScore);
+        AvgScore avgScore = new AvgScore(0.0, 0L, maxScore);
         return avgScoreRepository.save(avgScore);
     }
 

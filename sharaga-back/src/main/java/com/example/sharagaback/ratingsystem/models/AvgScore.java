@@ -15,7 +15,7 @@ public class AvgScore {
     private Long id;
 
     @Column(nullable = false)
-    private Float average;
+    private Double average;
 
     @Column(nullable = false)
     private Long count;
@@ -25,7 +25,7 @@ public class AvgScore {
 
     public AvgScore() {}
 
-    public AvgScore(Float average, Long count, Integer maxScore) {
+    public AvgScore(Double average, Long count, Integer maxScore) {
         this.average = average;
         this.count = count;
         this.maxScore = maxScore;

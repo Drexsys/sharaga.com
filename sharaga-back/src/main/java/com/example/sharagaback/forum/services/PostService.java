@@ -40,6 +40,7 @@ public class PostService extends ContentService {
         return new ReturnContentsDto<>("posts retrieved successfully",
                 posts.map(post -> new PostDto(
                         post.getId(),
+                        post.getAvgScore().getAverage(),
                         post.getTitle(),
                         "",
                         post.getCreatedAt(),
@@ -55,6 +56,7 @@ public class PostService extends ContentService {
         return new ReturnContentsDto<>("Post retrieved successfully",
                 new PostDto(
                     post.getId(),
+                    post.getAvgScore().getAverage(),
                     post.getTitle(),
                     post.getContent(),
                     post.getCreatedAt(),
