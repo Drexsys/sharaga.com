@@ -194,6 +194,44 @@ paths:
                 $ref: '#/components/schemas/CommentListResponse'
         '400':
           description: Invalid paging parameters
+
+  /mark:
+    post:
+      tags: [Mark]
+      summary: Mark a comment
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [commentId, markValue]
+              properties:
+                commentId:
+                  type: integer
+                  format: int64
+                  example: 1
+                markValue:
+                  type: integer
+                  example: 3
+      responses:
+        '200':
+          description: Comment marked successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Comment marked successfully"
+        '400':
+          description: Validation or business error
+        '401':
+          description: Unauthorized
+
 components:
   securitySchemes:
     bearerAuth:
