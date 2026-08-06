@@ -3,6 +3,7 @@ package com.example.sharagaback.forum.services;
 import com.example.sharagaback.forum.repositories.ContentRepository;
 import com.example.sharagaback.user.User;
 import com.example.sharagaback.user.UserRepository;
+import com.example.sharagaback.user.services.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ContentService {
 
-    protected final UserRepository userRepository;
+    protected final AuthService authService;
     protected final ContentRepository contentRepository;
 
     protected void validatePage(Integer page, Integer pageSize) {
@@ -23,13 +24,7 @@ public class ContentService {
     }
 
     protected User getAuthenticatedUser() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null)
-            throw new RuntimeException("User is not authenticated");
-
-        String username = auth.getName();
-        return userRepository.findUserByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        return authService.getAuthenticatedUser();
     }
 
 }
