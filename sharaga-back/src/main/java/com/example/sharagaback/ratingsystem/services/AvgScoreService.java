@@ -2,7 +2,6 @@ package com.example.sharagaback.ratingsystem.services;
 
 import com.example.sharagaback.ratingsystem.models.AvgScore;
 import com.example.sharagaback.ratingsystem.repositories.AvgScoreRepository;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,8 +20,9 @@ public class AvgScoreService {
     public void addNewMark(Integer markVal, AvgScore avgScore) {
         long count = avgScore.getCount();
 
-        float newAvgMark = (avgScore.getAverage() * count + markVal) / (count + 1);
+        float newAvgMark = (avgScore.getAverage() * count + markVal) / ++count;
         avgScore.setAverage(newAvgMark);
+        avgScore.setCount(count);
 
         avgScoreRepository.save(avgScore);
     }
@@ -34,6 +34,11 @@ public class AvgScoreService {
         avgScore.setAverage(newAvgMark);
 
         avgScoreRepository.save(avgScore);
+    }
+
+    public AvgScore create(Integer maxScore) {
+        AvgScore avgScore = new AvgScore(0f, 0L, maxScore);
+        return avgScoreRepository.save(avgScore);
     }
 
 }

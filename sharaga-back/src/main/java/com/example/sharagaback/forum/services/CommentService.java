@@ -7,7 +7,9 @@ import com.example.sharagaback.forum.models.Comment;
 import com.example.sharagaback.forum.models.Content;
 import com.example.sharagaback.forum.repositories.CommentRepository;
 import com.example.sharagaback.forum.repositories.ContentRepository;
+import com.example.sharagaback.ratingsystem.services.AvgScoreService;
 import com.example.sharagaback.user.UserRepository;
+import com.example.sharagaback.user.services.AuthService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -19,9 +21,9 @@ public class CommentService extends ContentService {
 
     private final CommentRepository commentRepository;
 
-    public CommentService(UserRepository userRepository, ContentRepository contentRepository,
-                          CommentRepository commentRepository) {
-        super(userRepository, contentRepository);
+    public CommentService(AuthService authService, ContentRepository contentRepository,
+                          CommentRepository commentRepository, AvgScoreService avgScoreService) {
+        super(authService, contentRepository, avgScoreService);
         this.commentRepository = commentRepository;
     }
 
@@ -30,7 +32,8 @@ public class CommentService extends ContentService {
                 () -> new IllegalArgumentException("Parent content not found"));
 
         return commentRepository
-                .save(new Comment(getAuthenticatedUser(), body.getContent(), parent)).getId();
+                .save(new Comment(getAuthenticatedUser(), body.getContent(),
+                        parent, createAvgScore(5))).getId();
     }
 
     public ReturnContentsDto<Page<CommentDto>> getComments(Integer page, Integer pageSize, Long parentId) {

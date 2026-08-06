@@ -1,6 +1,8 @@
 package com.example.sharagaback.forum.services;
 
 import com.example.sharagaback.forum.repositories.ContentRepository;
+import com.example.sharagaback.ratingsystem.models.AvgScore;
+import com.example.sharagaback.ratingsystem.services.AvgScoreService;
 import com.example.sharagaback.user.User;
 import com.example.sharagaback.user.UserRepository;
 import com.example.sharagaback.user.services.AuthService;
@@ -15,6 +17,7 @@ public class ContentService {
 
     protected final AuthService authService;
     protected final ContentRepository contentRepository;
+    protected final AvgScoreService avgScoreService;
 
     protected void validatePage(Integer page, Integer pageSize) {
         if (page < 0 || pageSize < 1)
@@ -25,6 +28,10 @@ public class ContentService {
 
     protected User getAuthenticatedUser() {
         return authService.getAuthenticatedUser();
+    }
+
+    protected AvgScore createAvgScore(Integer maxScore) {
+        return avgScoreService.create(maxScore);
     }
 
 }

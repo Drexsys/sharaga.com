@@ -6,7 +6,9 @@ import com.example.sharagaback.forum.dtos.ReturnContentsDto;
 import com.example.sharagaback.forum.models.Post;
 import com.example.sharagaback.forum.repositories.ContentRepository;
 import com.example.sharagaback.forum.repositories.PostRepository;
+import com.example.sharagaback.ratingsystem.services.AvgScoreService;
 import com.example.sharagaback.user.UserRepository;
+import com.example.sharagaback.user.services.AuthService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -18,15 +20,16 @@ public class PostService extends ContentService {
 
     private final PostRepository postRepository;
 
-    public PostService(PostRepository postRepository, UserRepository userRepository,
-                       ContentRepository contentRepository) {
-        super(userRepository, contentRepository);
+    public PostService(PostRepository postRepository, AuthService authService,
+                       ContentRepository contentRepository, AvgScoreService avgScoreService) {
+        super(authService, contentRepository, avgScoreService);
         this.postRepository = postRepository;
     }
 
     public Long create(PostCreateDto body) {
         return postRepository
-                .save(new Post(getAuthenticatedUser(), body.getTitle(), body.getContent())).getId();
+                .save(new Post(getAuthenticatedUser(), body.getTitle(),
+                        body.getContent(), createAvgScore(5))).getId();
     }
 
     public ReturnContentsDto<Page<PostDto>> getPosts(Integer page, Integer pageSize) {

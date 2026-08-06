@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,7 +19,7 @@ public class MarkController {
     private final MarkService markService;
 
     @PostMapping
-    public ResponseEntity<Map<String, String>> addMark(Map<String, String> body) {
+    public ResponseEntity<Map<String, String>> addMark(@RequestBody Map<String, String> body) {
 
         try {
             markService.addMark(body);

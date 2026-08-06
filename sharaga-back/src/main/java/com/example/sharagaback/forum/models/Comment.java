@@ -1,5 +1,6 @@
 package com.example.sharagaback.forum.models;
 
+import com.example.sharagaback.ratingsystem.models.AvgScore;
 import com.example.sharagaback.user.User;
 import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
@@ -13,8 +14,8 @@ public class Comment extends Content {
     @JoinColumn(name = "parent_id", nullable = false)
     private Content parent;
 
-    public Comment(User user, String content, Content parent) {
-        super(user);
+    public Comment(User user, String content, Content parent, AvgScore avgScore) {
+        super(user, avgScore);
         this.setContent(content);
         this.parent = parent;
     }
