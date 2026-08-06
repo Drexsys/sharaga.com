@@ -1,4 +1,4 @@
-package com.example.sharagaback.ratingsystem.controllers;
+package com.example.sharagaback.ratingsystem;
 
 import com.example.sharagaback.ratingsystem.services.MarkService;
 import lombok.RequiredArgsConstructor;
