@@ -282,6 +282,8 @@ components:
           type: object
           additionalProperties:
             type: string
+        score:
+          type: double
     PostDto:
       allOf:
         - $ref: '#/components/schemas/CommentDto'
@@ -296,13 +298,6 @@ components:
           type: string
         content:
           type: object
-    PostListResponse:
-      type: object
-      properties:
-        message:
-          type: string
-        content:
-          type: object
     PostResponse:
       type: object
       properties:
@@ -310,10 +305,109 @@ components:
           type: string
         content:
           $ref: '#/components/schemas/PostDto'
+
+    # --- Спільні схеми для пагінації ---
+    Sort:
+      type: object
+      properties:
+        empty:
+          type: boolean
+        sorted:
+          type: boolean
+        unsorted:
+          type: boolean
+
+    Pageable:
+      type: object
+      properties:
+        offset:
+          type: integer
+          format: int64
+        pageNumber:
+          type: integer
+        pageSize:
+          type: integer
+        paged:
+          type: boolean
+        sort:
+          $ref: '#/components/schemas/Sort'
+        unpaged:
+          type: boolean
+
+    # --- Пагінація для постів ---
+    PageOfPosts:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostDto'
+        empty:
+          type: boolean
+        first:
+          type: boolean
+        last:
+          type: boolean
+        number:
+          type: integer
+        numberOfElements:
+          type: integer
+        pageable:
+          $ref: '#/components/schemas/Pageable'
+        size:
+          type: integer
+        sort:
+          $ref: '#/components/schemas/Sort'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    PostListResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "posts retrieved successfully"
+        content:
+          $ref: '#/components/schemas/PageOfPosts'
+
+    # --- Пагінація для коментарів ---
+    PageOfComments:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommentDto'
+        empty:
+          type: boolean
+        first:
+          type: boolean
+        last:
+          type: boolean
+        number:
+          type: integer
+        numberOfElements:
+          type: integer
+        pageable:
+          $ref: '#/components/schemas/Pageable'
+        size:
+          type: integer
+        sort:
+          $ref: '#/components/schemas/Sort'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
     CommentListResponse:
       type: object
       properties:
         message:
           type: string
+          example: "comments retrieved successfully"
         content:
-          type: object
+          $ref: '#/components/schemas/PageOfComments'
