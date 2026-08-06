@@ -30,8 +30,8 @@ public class ContentService {
         return authService.getAuthenticatedUser();
     }
 
-    protected AvgScore createAvgScore(Integer maxScore) {
-        return avgScoreService.create(maxScore);
+    protected AvgScore createAvgScore() {
+        return avgScoreService.create(5);
     }
 
 }

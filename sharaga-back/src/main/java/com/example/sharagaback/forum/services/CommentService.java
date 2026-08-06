@@ -33,7 +33,7 @@ public class CommentService extends ContentService {
 
         return commentRepository
                 .save(new Comment(getAuthenticatedUser(), body.getContent(),
-                        parent, createAvgScore(5))).getId();
+                        parent, createAvgScore())).getId();
     }
 
     public ReturnContentsDto<Page<CommentDto>> getComments(Integer page, Integer pageSize, Long parentId) {

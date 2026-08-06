@@ -29,7 +29,7 @@ public class PostService extends ContentService {
     public Long create(PostCreateDto body) {
         return postRepository
                 .save(new Post(getAuthenticatedUser(), body.getTitle(),
-                        body.getContent(), createAvgScore(5))).getId();
+                        body.getContent(), createAvgScore())).getId();
     }
 
     public ReturnContentsDto<Page<PostDto>> getPosts(Integer page, Integer pageSize) {

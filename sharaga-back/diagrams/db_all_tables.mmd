@@ -25,6 +25,7 @@ erDiagram
         string content
         datetime created_at
         long user_id FK
+        long avg_score_id FK
     }
 
     posts {
@@ -35,4 +36,18 @@ erDiagram
     comments {
         long id FK
         long parent_id FK
+    }
+
+    marks {
+        long id PK
+        long user_id FK
+        long avg_score_id FK
+        int mark
+    }
+
+    avg_scores {
+        long id PK
+        double average
+        long count
+        int maxScore
     }
