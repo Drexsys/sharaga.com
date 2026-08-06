@@ -6,6 +6,8 @@ import com.example.sharagaback.user.UserRepository;
 import com.example.sharagaback.user.dto.UserLoginDto;
 import com.example.sharagaback.user.dto.UserRegistrationDto;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -43,6 +45,16 @@ public class AuthService {
                 generateRefreshToken(userRepository.findUserByUsername(body.getUsername()).orElseThrow());
 
         return Map.of("acsToken", acsToken, "refToken", refToken);
+    }
+
+    public User getAuthenticatedUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null)
+            throw new RuntimeException("User is not authenticated");
+
+        String username = auth.getName();
+        return userRepository.findUserByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
     private void checkPasswords(String password1, String password2) {

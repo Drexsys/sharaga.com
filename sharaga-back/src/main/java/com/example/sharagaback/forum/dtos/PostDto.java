@@ -12,11 +12,11 @@ public class PostDto extends CommentDto {
 
     private final String title;
 
-    public PostDto(Long id,
+    public PostDto(Long id, Double score,
                    String title, String content,
                    Instant createdAt, Map<String, String> authorInfo) {
 
-        super(id, content, createdAt, authorInfo);
+        super(id, content, createdAt, authorInfo, score);
         this.title = title;
     }
 

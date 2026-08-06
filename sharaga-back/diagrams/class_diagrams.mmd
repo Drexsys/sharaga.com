@@ -142,9 +142,10 @@ classDiagram
         - String content
         - Instant createdAt
         - User user
+        - AvgScore avgScore
 
         + Content()
-        # Content(User user)
+        # Content(User user, AvgScore avgScore)
     }
 
     class Comment {
@@ -178,7 +179,7 @@ classDiagram
     class CommentService {
         - final CommentRepository commentRepository
 
-        + CommentService(UserRepository userRepository, ContentRepository contentRepository, CommentRepository commentRepository)
+        + CommentService(UserRepository userRepository, ContentRepository contentRepository, CommentRepository commentRepository, AvgScoreService avgScoreService)
 
         + create(CommentCreateDto body) Long
         + getComments(Integer page, Integer pageSize, Long parentId) ReturnContentsDto~Page~CommentDto~~
@@ -187,17 +188,19 @@ classDiagram
     class ContentService {
         # final UserRepository userRepository
         # final ContentRepository contentRepository
+        # final AvgScoreService avgScoreService
 
-        + ContentService(UserRepository userRepository, ContentRepository contentRepository)
+        + ContentService(UserRepository userRepository, ContentRepository contentRepository, AvgScoreService avgScoreService)
 
         # validatePage(Integer page, Integer pageSize) void
         # getAuthenticatedUser() User
+        # createAvgScore() AvgScore
     }
 
     class PostService {
         - final PostRepository postRepository
 
-        + PostService(PostRepository postRepository, UserRepository userRepository, ContentRepository contentRepository)
+        + PostService(PostRepository postRepository, UserRepository userRepository, ContentRepository contentRepository, AvgScoreService avgScoreService)
 
         + create(PostCreateDto body) Long
         + getPosts(Integer page, Integer pageSize) ReturnContentsDto~Page~PostDto~~
@@ -269,6 +272,65 @@ classDiagram
         + deleteRefreshToken(String tokenHash) void
     }
 
+    class AvgScore {
+        - Long id
+        - Double average
+        - Long count
+        - Integer maxScore
+
+        + AvgScore()
+        + AvgScore(Double average, Long count, Integer maxScore)
+    }
+
+    class Mark {
+        - Long id
+        - User user
+        - AvgScore avgScore
+        - Integer mark
+
+        + Mark()
+        + Mark(User user, AvgScore avgScore, Integer mark)
+    }
+
+    class AvgScoreRepository {
+        <<interface>>
+    }
+
+    class MarkRepository {
+        <<interface>>
+        + findMarkByAvgScoreAndUser(AvgScore avgScore, User user) Optional~Mark~
+    }
+
+    class AvgScoreService {
+        - final AvgScoreRepository avgScoreRepository
+
+        + AvgScoreService(AvgScoreRepository avgScoreRepository)
+
+        + findById(Long id) AvgScore
+        + addNewMark(Integer markVal, AvgScore avgScore) void
+        + updateMark(Integer newMark, Integer oldMark, AvgScore avgScore) void
+        + create(Integer maxScore) AvgScore
+    }
+
+    class MarkService {
+        - final MarkRepository markRepository
+        - final AvgScoreService avgScoreService
+        - final AuthService authService
+
+        + MarkService(MarkRepository markRepository, AvgScoreService avgScoreService, AuthService authService)
+
+        + addMark(Map~String, String~ body) void
+        - updateMark(Mark mark, Integer markValue) void
+    }
+
+    class MarkController {
+        - final MarkService markService
+
+        + MarkController(MarkService markService)
+
+        + addMark(Map~String, String~ body) ResponseEntity~Map~
+    }
+
     UserLoginDto <|-- UserRegistrationDto : extends
 
     AuthService o-- UserRepository : injects
@@ -301,6 +363,7 @@ classDiagram
     ReturnContentsDto~T~ o-- CommentDto : T = CommentDto
 
     Content --> User : uses
+    Content --> AvgScore : uses
 
     Content <|-- Comment : extends
     Comment o-- Content : parent
@@ -319,7 +382,9 @@ classDiagram
 
     ContentService o-- UserRepository : injects
     ContentService o-- ContentRepository : injects
+    ContentService o-- AvgScoreService : injects
     ContentService ..> User : return
+    ContentService ..> AvgScore : return
 
     ContentService <|-- PostService : extends
     PostService o-- PostRepository : injects
@@ -337,3 +402,17 @@ classDiagram
     TokenService o-- JwtCore : injects
     TokenService o-- RefreshTokenRepository : injects
 
+    Mark --> User : uses
+    Mark --> AvgScore : uses
+
+    AvgScoreRepository ..> AvgScore : uses
+    MarkRepository ..> Mark : uses
+
+    AvgScoreService o-- AvgScoreRepository : injects
+    AvgScoreService ..> AvgScore : return & uses
+
+    MarkService o-- MarkRepository : injects
+    MarkService o-- AvgScoreService : injects
+    MarkService o-- AuthService : injects
+
+    MarkController o-- MarkService : injects

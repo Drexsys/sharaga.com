@@ -1,5 +1,6 @@
 package com.example.sharagaback.forum.models;
 
+import com.example.sharagaback.ratingsystem.models.AvgScore;
 import com.example.sharagaback.user.User;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -28,12 +29,18 @@ public abstract class Content {
     @ManyToOne
     @JoinColumn(name = "user_id",
             referencedColumnName = "userId",
-            updatable = false)
+            updatable = false,
+            nullable = false)
     private User user;
 
-    protected Content(User user) {
+    @OneToOne
+    @JoinColumn(name = "avg_score_id", nullable = false)
+    private AvgScore avgScore;
+
+    protected Content(User user, AvgScore avgScore) {
         this.createdAt = Instant.now();
         this.user = user;
+        this.avgScore = avgScore;
     }
 
 }
