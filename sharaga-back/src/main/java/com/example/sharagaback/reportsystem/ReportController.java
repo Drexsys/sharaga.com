@@ -1,8 +1,11 @@
 package com.example.sharagaback.reportsystem;
 
+import com.example.sharagaback.forum.dtos.ReturnContentsDto;
 import com.example.sharagaback.reportsystem.dtos.ReportCreateDto;
+import com.example.sharagaback.reportsystem.dtos.ReportDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,7 +38,20 @@ public class ReportController {
     }
 
     @GetMapping
-    public void getReports() {
+    public ResponseEntity<ReturnContentsDto<Page<ReportDto>>> getReports(
+            @RequestParam(defaultValue = "0") Integer page,
+            @RequestParam(defaultValue = "10") Integer pageSize
+    ) {
+
+        try {
+            ReturnContentsDto<Page<ReportDto>> reports = reportService.getReports(page, pageSize);
+            return ResponseEntity.status(200)
+                    .body(reports);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(400)
+                    .body(new ReturnContentsDto<>(e.getMessage()));
+        }
 
     }
 

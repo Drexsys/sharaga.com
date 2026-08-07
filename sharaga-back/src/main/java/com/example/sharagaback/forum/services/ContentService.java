@@ -20,7 +20,7 @@ public class ContentService {
     protected final ContentRepository contentRepository;
     protected final AvgScoreService avgScoreService;
 
-    protected void validatePage(Integer page, Integer pageSize) {
+    public void validatePage(Integer page, Integer pageSize) {
         if (page < 0 || pageSize < 1)
             throw new IllegalArgumentException("page must be greater than to -1 and pageSize must be greater than 0");
         if (pageSize > 20)
