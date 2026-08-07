@@ -70,6 +70,10 @@ public class ReportService {
 
     @Transactional
     public void resolveReport(ResolveReportDto body) {
+        User user = authService.getAuthenticatedUser();
+        if (!user.isAdmin())
+            throw new IllegalArgumentException("Only admins can resolve reports");
+
         Report report = reportRepository.findById(body.getReportId()).orElseThrow(
                 () -> new IllegalArgumentException("Report not found"));
 

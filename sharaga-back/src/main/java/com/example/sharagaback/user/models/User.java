@@ -29,6 +29,9 @@ public class User {
 
     private boolean isBaned;
 
+    @Column(nullable = false)
+    private boolean isAdmin;
+
     public User() {
         this.createdAt = Instant.now();
     }
@@ -40,6 +43,7 @@ public class User {
 
         this.createdAt = Instant.now();
         this.isBaned = false;
+        this.isAdmin = false;
     }
 
 }
