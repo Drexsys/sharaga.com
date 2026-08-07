@@ -1,5 +1,6 @@
 package com.example.sharagaback.forum.services;
 
+import com.example.sharagaback.forum.models.Content;
 import com.example.sharagaback.forum.repositories.ContentRepository;
 import com.example.sharagaback.ratingsystem.models.AvgScore;
 import com.example.sharagaback.ratingsystem.services.AvgScoreService;
@@ -32,6 +33,11 @@ public class ContentService {
 
     protected AvgScore createAvgScore() {
         return avgScoreService.create(5);
+    }
+
+    public Content findContentById(Long id) {
+        return contentRepository.findById(id).orElseThrow(
+                () -> new IllegalArgumentException("Content not found"));
     }
 
 }
