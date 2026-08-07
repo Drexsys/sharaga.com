@@ -1,5 +1,6 @@
 package com.example.sharagaback.user;
 
+import com.example.sharagaback.user.models.User;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;

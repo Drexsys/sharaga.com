@@ -1,6 +1,6 @@
 package com.example.sharagaback.security;
 
-import com.example.sharagaback.user.User;
+import com.example.sharagaback.user.models.User;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;

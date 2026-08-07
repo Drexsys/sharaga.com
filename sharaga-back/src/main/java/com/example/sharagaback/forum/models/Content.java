@@ -1,7 +1,7 @@
 package com.example.sharagaback.forum.models;
 
 import com.example.sharagaback.ratingsystem.models.AvgScore;
-import com.example.sharagaback.user.User;
+import com.example.sharagaback.user.models.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,7 +33,7 @@ public abstract class Content {
             nullable = false)
     private User user;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "avg_score_id", nullable = false)
     private AvgScore avgScore;
 

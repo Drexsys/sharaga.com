@@ -8,7 +8,7 @@ import com.example.sharagaback.forum.models.Content;
 import com.example.sharagaback.forum.repositories.CommentRepository;
 import com.example.sharagaback.forum.repositories.ContentRepository;
 import com.example.sharagaback.ratingsystem.services.AvgScoreService;
-import com.example.sharagaback.user.UserRepository;
+import com.example.sharagaback.reportsystem.ReportRepository;
 import com.example.sharagaback.user.services.AuthService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,8 +22,9 @@ public class CommentService extends ContentService {
     private final CommentRepository commentRepository;
 
     public CommentService(AuthService authService, ContentRepository contentRepository,
-                          CommentRepository commentRepository, AvgScoreService avgScoreService) {
-        super(authService, contentRepository, avgScoreService);
+                          CommentRepository commentRepository, AvgScoreService avgScoreService,
+                          ReportRepository reportRepository) {
+        super(authService, contentRepository, avgScoreService, reportRepository);
         this.commentRepository = commentRepository;
     }
 
@@ -48,7 +49,8 @@ public class CommentService extends ContentService {
                                 comment.getCreatedAt(),
                                 Map.of("id", comment.getUser().getUserId().toString(),
                                         "username", comment.getUser().getUsername()),
-                                comment.getAvgScore().getAverage()
+                                comment.getAvgScore().getAverage(),
+                                reportRepository.countReportByContent(comment)
                         )));
     }
 

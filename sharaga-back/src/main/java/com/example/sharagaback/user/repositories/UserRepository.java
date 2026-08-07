@@ -1,5 +1,6 @@
-package com.example.sharagaback.user;
+package com.example.sharagaback.user.repositories;
 
+import com.example.sharagaback.user.models.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

@@ -1,8 +1,8 @@
 package com.example.sharagaback.user.services;
 
-import com.example.sharagaback.user.User;
+import com.example.sharagaback.user.models.User;
 import com.example.sharagaback.user.UserDetailsImp;
-import com.example.sharagaback.user.UserRepository;
+import com.example.sharagaback.user.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.userdetails.UserDetails;

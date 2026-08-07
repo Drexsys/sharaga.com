@@ -1,9 +1,13 @@
 erDiagram
     users ||--o{ contents : "creates"
     users ||--o{ refresh_tokens : "owns"
+    users ||--|{ user_config : "part of"
     contents ||--|| posts : "is a"
     contents ||--|| comments : "is a"
     contents ||--o{ comments : "parent of"
+    users ||--o{ marks : "gives"
+    avg_scores ||--o{ marks : "receives"
+    contents ||--o{ reports : "receives"
 
     users {
         long user_id PK
@@ -11,6 +15,13 @@ erDiagram
         string email
         string password_hash
         datetime created_at
+    }
+
+    user_config {
+        long id PK
+        long user_id FK
+        datetime banExpiration
+        string banReason
     }
 
     refresh_tokens {
@@ -50,4 +61,13 @@ erDiagram
         double average
         long count
         int maxScore
+    }
+
+    reports {
+        long id PK
+        long content_id FK
+        long user_id FK
+        string textReason
+        datetime created_at
+        int reason
     }

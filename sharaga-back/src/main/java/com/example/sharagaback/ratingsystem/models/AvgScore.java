@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name="avg_scores")
 @Getter
@@ -22,6 +25,9 @@ public class AvgScore {
 
     @Column(nullable = false)
     private Integer maxScore;
+
+    @OneToMany(mappedBy = "avgScore", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Mark> marks = new ArrayList<>();
 
     public AvgScore() {}
 

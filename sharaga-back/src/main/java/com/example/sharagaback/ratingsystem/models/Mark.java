@@ -1,6 +1,6 @@
 package com.example.sharagaback.ratingsystem.models;
 
-import com.example.sharagaback.user.User;
+import com.example.sharagaback.user.models.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
