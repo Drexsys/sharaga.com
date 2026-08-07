@@ -47,4 +47,21 @@ public class ReportService {
                 )));
     }
 
+    public ReturnContentsDto<ReportDto> getReport(Long id) {
+        Report report = reportRepository.findById(id).orElseThrow(
+                () -> new IllegalArgumentException("Report not found"));
+
+        return new ReturnContentsDto<>("Report retrieved successfully",
+                new ReportDto(
+                        report.getId(),
+                        report.getReason(),
+                        report.getTextReason(),
+                        report.getCreatedAt(),
+                        report.getContent().getId(),
+                        Map.of("id", report.getAuthor().getUserId().toString(),
+                                "username", report.getAuthor().getUsername())
+                )
+        );
+    }
+
 }

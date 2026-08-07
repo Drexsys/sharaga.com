@@ -55,9 +55,19 @@ public class ReportController {
 
     }
 
-//    @GetMapping
-//    public void getReport() {
-//
-//    }
+    @GetMapping("/{id}")
+    public ResponseEntity<ReturnContentsDto<ReportDto>> getReport(@PathVariable Long id) {
+
+        try {
+            ReturnContentsDto<ReportDto> report = reportService.getReport(id);
+            return ResponseEntity.status(200)
+                    .body(report);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(400)
+                    .body(new ReturnContentsDto<>(e.getMessage()));
+        }
+
+    }
 
 }
