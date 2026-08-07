@@ -15,5 +15,6 @@ public class CommentDto {
     protected Instant createdAt;
     protected Map<String, String> authorInfo;
     protected Double score;
+    protected Long reportCount;
 
 }
