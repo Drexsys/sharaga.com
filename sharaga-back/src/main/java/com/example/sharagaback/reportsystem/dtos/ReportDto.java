@@ -1,6 +1,6 @@
 package com.example.sharagaback.reportsystem.dtos;
 
-import com.example.sharagaback.reportsystem.ReportTag;
+import com.example.sharagaback.reportsystem.enums.ReportTag;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 

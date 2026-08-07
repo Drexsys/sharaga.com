@@ -9,6 +9,7 @@ import com.example.sharagaback.reportsystem.ReportService;
 import com.example.sharagaback.user.User;
 import com.example.sharagaback.user.UserRepository;
 import com.example.sharagaback.user.services.AuthService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -41,6 +42,12 @@ public class ContentService {
     public Content findContentById(Long id) {
         return contentRepository.findById(id).orElseThrow(
                 () -> new IllegalArgumentException("Content not found"));
+    }
+
+    public void deleteContent(Long id) {
+        if (!contentRepository.existsById(id))
+            throw new IllegalArgumentException("Content not found");
+        contentRepository.deleteById(id);
     }
 
 }

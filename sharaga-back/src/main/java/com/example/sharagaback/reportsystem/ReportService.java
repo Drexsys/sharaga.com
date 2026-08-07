@@ -5,8 +5,12 @@ import com.example.sharagaback.forum.models.Content;
 import com.example.sharagaback.forum.services.ContentService;
 import com.example.sharagaback.reportsystem.dtos.ReportCreateDto;
 import com.example.sharagaback.reportsystem.dtos.ReportDto;
+import com.example.sharagaback.reportsystem.dtos.ResolveReportDto;
+import com.example.sharagaback.reportsystem.enums.ReportTag;
+import com.example.sharagaback.reportsystem.enums.ResolveReportTag;
 import com.example.sharagaback.user.User;
 import com.example.sharagaback.user.services.AuthService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -62,6 +66,31 @@ public class ReportService {
                                 "username", report.getAuthor().getUsername())
                 )
         );
+    }
+
+    @Transactional
+    public void resolveReport(ResolveReportDto body) {
+        Report report = reportRepository.findById(body.getReportId()).orElseThrow(
+                () -> new IllegalArgumentException("Report not found"));
+
+        switch (ResolveReportTag.values()[body.getSolution()]) {
+            case DELETE -> {
+                deleteAllReportsForContent(report.getContent());
+            } case DELETE_AND_TEMPORARY_BAN -> {
+                deleteAllReportsForContent(report.getContent());
+            } case DELETE_AND_PERMANENT_BAN -> {
+                deleteAllReportsForContent(report.getContent());
+            }
+        }
+
+        if (reportRepository.existsById(body.getReportId())) {
+            reportRepository.deleteById(body.getReportId());
+        }
+    }
+
+    private void deleteAllReportsForContent(Content content) {
+        reportRepository.deleteAllByContent(content);
+        contentService.deleteContent(content.getId());
     }
 
 }

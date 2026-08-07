@@ -3,6 +3,7 @@ package com.example.sharagaback.reportsystem;
 import com.example.sharagaback.forum.dtos.ReturnContentsDto;
 import com.example.sharagaback.reportsystem.dtos.ReportCreateDto;
 import com.example.sharagaback.reportsystem.dtos.ReportDto;
+import com.example.sharagaback.reportsystem.dtos.ResolveReportDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -66,6 +67,25 @@ public class ReportController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(400)
                     .body(new ReturnContentsDto<>(e.getMessage()));
+        }
+
+    }
+
+    @DeleteMapping
+    public ResponseEntity<Map<String, String>> resolveReport(@Valid @RequestBody ResolveReportDto body) {
+
+        try {
+            reportService.resolveReport(body);
+            return ResponseEntity.status(200)
+                    .body(Map.of("message", "Report resolved successfully"));
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(400)
+                    .body(Map.of("error", e.getMessage()));
+
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(401)
+                    .body(Map.of("error", e.getMessage()));
         }
 
     }

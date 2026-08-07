@@ -1,4 +1,4 @@
-package com.example.sharagaback.reportsystem;
+package com.example.sharagaback.reportsystem.enums;
 
 public enum ReportTag {
     SPAM,

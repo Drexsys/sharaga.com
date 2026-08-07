@@ -33,7 +33,7 @@ public abstract class Content {
             nullable = false)
     private User user;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "avg_score_id", nullable = false)
     private AvgScore avgScore;
 

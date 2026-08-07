@@ -1,6 +1,5 @@
 package com.example.sharagaback.reportsystem.dtos;
 
-import com.example.sharagaback.reportsystem.ReportTag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
