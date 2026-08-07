@@ -5,14 +5,9 @@ import com.example.sharagaback.forum.repositories.ContentRepository;
 import com.example.sharagaback.ratingsystem.models.AvgScore;
 import com.example.sharagaback.ratingsystem.services.AvgScoreService;
 import com.example.sharagaback.reportsystem.ReportRepository;
-import com.example.sharagaback.reportsystem.ReportService;
-import com.example.sharagaback.user.User;
-import com.example.sharagaback.user.UserRepository;
+import com.example.sharagaback.user.models.User;
 import com.example.sharagaback.user.services.AuthService;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service

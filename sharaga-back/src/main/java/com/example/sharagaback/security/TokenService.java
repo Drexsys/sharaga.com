@@ -1,6 +1,6 @@
 package com.example.sharagaback.security;
 
-import com.example.sharagaback.user.User;
+import com.example.sharagaback.user.models.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -56,6 +56,10 @@ public class TokenService {
                 .orElseThrow(() -> new IllegalArgumentException("Token not found"));
 
         refreshTokenRepository.delete(token);
+    }
+
+    public void deleteRefTokByUser(User user) {
+        refreshTokenRepository.deleteAllByUser(user);
     }
 
 }

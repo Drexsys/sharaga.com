@@ -2,7 +2,7 @@ package com.example.sharagaback.ratingsystem.repositories;
 
 import com.example.sharagaback.ratingsystem.models.AvgScore;
 import com.example.sharagaback.ratingsystem.models.Mark;
-import com.example.sharagaback.user.User;
+import com.example.sharagaback.user.models.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

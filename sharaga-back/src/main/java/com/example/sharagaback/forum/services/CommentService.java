@@ -9,8 +9,6 @@ import com.example.sharagaback.forum.repositories.CommentRepository;
 import com.example.sharagaback.forum.repositories.ContentRepository;
 import com.example.sharagaback.ratingsystem.services.AvgScoreService;
 import com.example.sharagaback.reportsystem.ReportRepository;
-import com.example.sharagaback.reportsystem.ReportService;
-import com.example.sharagaback.user.UserRepository;
 import com.example.sharagaback.user.services.AuthService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

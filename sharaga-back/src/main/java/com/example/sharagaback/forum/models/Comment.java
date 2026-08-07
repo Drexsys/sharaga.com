@@ -1,7 +1,7 @@
 package com.example.sharagaback.forum.models;
 
 import com.example.sharagaback.ratingsystem.models.AvgScore;
-import com.example.sharagaback.user.User;
+import com.example.sharagaback.user.models.User;
 import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
 

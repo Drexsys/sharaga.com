@@ -1,4 +1,4 @@
-package com.example.sharagaback.user;
+package com.example.sharagaback.user.models;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -27,6 +27,8 @@ public class User {
     @Column(nullable = false)
     private final Instant createdAt;
 
+    private boolean isBaned;
+
     public User() {
         this.createdAt = Instant.now();
     }
@@ -37,6 +39,7 @@ public class User {
         this.passwordHash = passwordHash;
 
         this.createdAt = Instant.now();
+        this.isBaned = false;
     }
 
 }

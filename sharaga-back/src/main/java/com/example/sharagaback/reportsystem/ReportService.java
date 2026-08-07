@@ -8,7 +8,7 @@ import com.example.sharagaback.reportsystem.dtos.ReportDto;
 import com.example.sharagaback.reportsystem.dtos.ResolveReportDto;
 import com.example.sharagaback.reportsystem.enums.ReportTag;
 import com.example.sharagaback.reportsystem.enums.ResolveReportTag;
-import com.example.sharagaback.user.User;
+import com.example.sharagaback.user.models.User;
 import com.example.sharagaback.user.services.AuthService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -78,8 +78,11 @@ public class ReportService {
                 deleteAllReportsForContent(report.getContent());
             } case DELETE_AND_TEMPORARY_BAN -> {
                 deleteAllReportsForContent(report.getContent());
+                authService.banUser(report.getContent().getUser().getUserId(),
+                        body.getBanTimeHours() != null ? body.getBanTimeHours() * 3600L : 86400); // 24 hours
             } case DELETE_AND_PERMANENT_BAN -> {
                 deleteAllReportsForContent(report.getContent());
+                authService.banUser(report.getContent().getUser().getUserId(), 3153600000L); // 100 years
             }
         }
 

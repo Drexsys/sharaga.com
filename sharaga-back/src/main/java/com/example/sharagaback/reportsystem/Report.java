@@ -2,7 +2,7 @@ package com.example.sharagaback.reportsystem;
 
 import com.example.sharagaback.forum.models.Content;
 import com.example.sharagaback.reportsystem.enums.ReportTag;
-import com.example.sharagaback.user.User;
+import com.example.sharagaback.user.models.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

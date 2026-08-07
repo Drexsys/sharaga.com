@@ -3,7 +3,7 @@ package com.example.sharagaback.ratingsystem.services;
 import com.example.sharagaback.ratingsystem.models.AvgScore;
 import com.example.sharagaback.ratingsystem.models.Mark;
 import com.example.sharagaback.ratingsystem.repositories.MarkRepository;
-import com.example.sharagaback.user.User;
+import com.example.sharagaback.user.models.User;
 import com.example.sharagaback.user.services.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
