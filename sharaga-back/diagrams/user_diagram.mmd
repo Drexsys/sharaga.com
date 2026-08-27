@@ -1,0 +1,115 @@
+classDiagram
+    class User {
+        - Long userId
+        - String username
+        - String email
+        - String passwordHash
+        - Instant createdAt
+
+        + User()
+        + User(String username, String email, String passwordHash)
+    }
+
+    class UserConfig {
+        - Long id
+        - User user
+        - Instant banExpiration
+        - String banReason
+
+        + UserConfig()
+        + UserConfig(Long userId, Instant banExpiration, String banReason)
+    }
+
+    class UserLoginDto {
+        - String username
+        - String password
+
+        + UserLoginDto()
+        + UserLoginDto(String username, String password)
+    }
+
+    class UserRegistrationDto {
+        - String email
+        - String confirmPass
+
+        + UserRegistrationDto()
+        + UserRegistrationDto(String username, String email, String password, String confirmPass)
+    }
+
+    class AuthService {
+        - final UserRepository userRepository
+        - final PasswordEncoder passwordEncoder
+        - final UserConfigRepository userConfigRepository
+        - final TokenService tokenService
+
+        + AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, UserConfigRepository userConfigRepository, TokenService tokenService)
+
+        + registerUser(UserRegistrationDto body) Map~String, String~
+        + loginUser(UserLoginDto body) Map~String, String~
+        + banUser(Long id, Long timeSec) void
+        - checkPasswords(String password1, String password2) void
+        - checkIsBanned(User user) void
+    }
+
+    class UserDetailsSerImp {
+        - final UserRepository userRepository
+
+        + UserDetailsSerImp(UserRepository userRepository)
+
+        + loadUserByUsername(String username) UserDetails
+    }
+
+    class UserController {
+        - final AuthService authService
+        - final TokenService tokenService
+
+        + UserController(AuthService authService, TokenService tokenService)
+
+        + registerUser(UserRegistrationDto body) ResponseEntity~Map~
+        + loginUser(UserLoginDto body) ResponseEntity~Map~
+        + refreshAccessToken(RefAcsTokenDto body) ResponseEntity~Map~
+        + logoutUser(RefAcsTokenDto body) ResponseEntity~Map~
+    }
+
+    class UserDetailsImp {
+        - Long userId
+        - String username
+        - String email
+        - String password
+
+        + UserDetailsImp(Long userId, String username, String email, String password)
+
+        + build(User user)$ UserDetailsImp
+        + getAuthorities() Collection~GrantedAuthority~
+        + isAccountNonExpired() boolean
+        + isAccountNonLocked() boolean
+        + isCredentialsNonExpired() boolean
+        + isEnabled() boolean
+    }
+
+    class UserRepository {
+        <<interface>>
+        + findUserByUsername(String username) Optional~User~
+        + existsByUsernameOrEmail(String username, String email) boolean
+    }
+
+    class UserConfigRepository {
+        <<interface>>
+        + findByUserId(Long userId) Optional~UserConfig~
+    }
+
+    UserLoginDto <|-- UserRegistrationDto : extends
+    AuthService o-- UserRepository : injects
+    UserDetailsSerImp o-- UserRepository : injects
+    AuthService o-- UserConfigRepository : injects
+    AuthService ..> User : uses
+
+    UserController o-- AuthService : injects
+    UserController ..> UserRegistrationDto : uses
+    UserController ..> UserLoginDto : uses
+
+    UserDetailsImp ..> User : uses
+    UserRepository ..> User : uses
+    UserConfigRepository ..> UserConfig : uses
+
+    UserConfig --> User : has

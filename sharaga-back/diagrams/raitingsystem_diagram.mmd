@@ -1,0 +1,68 @@
+classDiagram
+
+    class AvgScore {
+        - Long id
+        - Double average
+        - Long count
+        - Integer maxScore
+        - List~Mark~ marks
+
+        + AvgScore()
+        + AvgScore(Double average, Long count, Integer maxScore)
+    }
+
+    class Mark {
+        - Long id
+        - User user
+        - AvgScore avgScore
+        - Integer mark
+
+        + Mark()
+        + Mark(User user, AvgScore avgScore, Integer mark)
+    }
+
+    class MarkRepository {
+        <<interface>>
+        + findMarkByAvgScoreAndUser(AvgScore avgScore, User user) Optional~Mark~
+    }
+
+    class AvgScoreService {
+        - final AvgScoreRepository avgScoreRepository
+
+        + AvgScoreService(AvgScoreRepository avgScoreRepository)
+
+        + findById(Long id) AvgScore
+        + addNewMark(Integer markVal, AvgScore avgScore) void
+        + updateMark(Integer newMark, Integer oldMark, AvgScore avgScore) void
+        + create(Integer maxScore) AvgScore
+    }
+
+    class MarkService {
+        - final MarkRepository markRepository
+        - final AvgScoreService avgScoreService
+        - final AuthService authService
+
+        + MarkService(MarkRepository markRepository, AvgScoreService avgScoreService, AuthService authService)
+
+        + addMark(Map~String, String~ body) void
+        + updateMark(Mark mark, Integer markValue) void
+    }
+
+    class MarkController {
+        - final MarkService markService
+
+        + MarkController(MarkService markService)
+
+        + addMark(Map~String, String~ body) ResponseEntity~Map~
+    }
+
+    AvgScore --> Mark : contains
+    Mark --> AvgScore : belongs to
+    MarkRepository ..> Mark : uses
+    MarkRepository ..> AvgScore : uses
+
+    MarkService o-- MarkRepository : injects
+    MarkService o-- AvgScoreService : injects
+    MarkService ..> Mark : uses
+
+    MarkController o-- MarkService : injects
